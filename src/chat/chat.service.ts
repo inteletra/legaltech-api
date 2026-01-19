@@ -7,6 +7,7 @@ import { HumanMessage, SystemMessage, AIMessage } from '@langchain/core/messages
 import { ChatLog, ChatRole } from '../entities/chat-log.entity';
 import { User } from '../entities/user.entity';
 import { ConfigService } from '@nestjs/config';
+import { VectorStoreService } from '../vector-store/vector-store.service';
 
 @Injectable()
 export class ChatService {
@@ -16,6 +17,7 @@ export class ChatService {
         @InjectRepository(ChatLog)
         private chatLogRepository: Repository<ChatLog>,
         private configService: ConfigService,
+        private vectorStoreService: VectorStoreService,
     ) {
         this.chatModel = new ChatVertexAI({
             temperature: 0.7,
@@ -28,10 +30,21 @@ export class ChatService {
         // 1. Save User Message
         await this.saveLog(userId, message, ChatRole.USER, metadata);
 
-        // 2. Get Context (History)
+        // 2. Retrieval (RAG)
+        const relevantDocs = await this.vectorStoreService.similaritySearch(message, 4);
+        const context = relevantDocs.map((doc) => doc.pageContent).join('\n\n');
+
+        // 3. Get Context (History)
         const history = await this.getHistory(userId);
+        const systemPrompt = `You are a UAE Legal AI Assistant. You provide accurate legal information based on UAE laws.
+        
+Use the following context from UAE laws to answer the user's question. If the answer is not in the context, say you don't know or answer based on general knowledge but clarify it's not from the provided text.
+
+Context:
+${context}`;
+
         const messages = [
-            new SystemMessage('You are a UAE Legal AI Assistant. You provide accurate legal information based on UAE laws.'),
+            new SystemMessage(systemPrompt),
             ...history.map(log =>
                 log.role === ChatRole.USER ? new HumanMessage(log.message) : new AIMessage(log.message)
             ),

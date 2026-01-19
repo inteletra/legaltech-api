@@ -13,6 +13,8 @@ import { TenantSubscriber } from './auth/tenant.subscriber';
 
 import { ClsModule } from 'nestjs-cls';
 import { ChatModule } from './chat/chat.module';
+import { VectorStoreModule } from './vector-store/vector-store.module';
+import { DocumentsModule } from './documents/documents.module';
 
 @Module({
   imports: [
@@ -35,6 +37,8 @@ import { ChatModule } from './chat/chat.module';
     }),
     AuthModule,
     ChatModule,
+    VectorStoreModule,
+    DocumentsModule,
   ],
   controllers: [AppController],
   providers: [
