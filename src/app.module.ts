@@ -12,6 +12,7 @@ import { ChatLog } from './entities/chat-log.entity';
 import { ChatSession } from './entities/chat-session.entity';
 import { TenantUsage } from './entities/tenant-usage.entity';
 import { LawDocument } from './entities/law-document.entity';
+import { DocumentDraft } from './entities/document-draft.entity';
 import { AuthModule } from './auth/auth.module';
 import { TenantInterceptor } from './auth/tenant.interceptor';
 import { TenantSubscriber } from './auth/tenant.subscriber';
@@ -20,6 +21,7 @@ import { ChatModule } from './chat/chat.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
 import { SubscriptionModule } from './subscription/subscription.module';
 import { TenantModule } from './tenant/tenant.module';
+import { DocumentModule } from './document/document.module';
 
 @Module({
   imports: [
@@ -34,7 +36,7 @@ import { TenantModule } from './tenant/tenant.module';
       username: process.env.POSTGRES_USER || 'postgres',
       password: process.env.POSTGRES_PASSWORD || 'postgres',
       database: process.env.POSTGRES_DB || 'uae_law_assistant',
-      entities: [Tenant, User, ChatLog, ChatSession, TenantUsage, LawDocument],
+      entities: [Tenant, User, ChatLog, ChatSession, TenantUsage, LawDocument, DocumentDraft],
       synchronize: true,
     }),
     AuthModule,
@@ -42,6 +44,7 @@ import { TenantModule } from './tenant/tenant.module';
     KnowledgeModule,
     SubscriptionModule,
     TenantModule,
+    DocumentModule,
   ],
   controllers: [AppController],
   providers: [
