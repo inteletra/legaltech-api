@@ -77,8 +77,11 @@ export class KnowledgeService implements OnModuleInit {
 
     async similaritySearch(query: string, k = 5): Promise<Array<{ content: string; metadata: Record<string, any> }>> {
         if (!this.vectorStore) return [];
+        // Sanitize and truncate the query before embedding
+        const safeQuery = query.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim().slice(0, 500);
+        if (!safeQuery) return [];
         try {
-            const results = await this.vectorStore.similaritySearch(query, k);
+            const results = await this.vectorStore.similaritySearch(safeQuery, k);
             return results.map((r) => ({ content: r.pageContent, metadata: r.metadata }));
         } catch (err: any) {
             this.logger.warn(`similaritySearch failed: ${err?.message}`);
