@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { TenantBaseEntity } from './tenant-base.entity';
 import { User } from './user.entity';
+import { ChatSession } from './chat-session.entity';
 
 export enum ChatRole {
     USER = 'user',
@@ -28,6 +29,13 @@ export class ChatLog extends TenantBaseEntity {
     @ManyToOne(() => User)
     @JoinColumn({ name: 'user_id' })
     user: User;
+
+    @Column({ name: 'session_id', type: 'uuid', nullable: true })
+    sessionId: string | null;
+
+    @ManyToOne(() => ChatSession, (session) => session.messages, { nullable: true })
+    @JoinColumn({ name: 'session_id' })
+    session: ChatSession;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
